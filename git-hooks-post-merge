@@ -1,12 +1,13 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0
-# Copyright (c) 2024,2025 Krzysztof Kozlowski <krzk@kernel.org>
+# Copyright (c) 2024-2026 Krzysztof Kozlowski <krzk@kernel.org>
 #
 # Installation:
 # 1. Copy to .git/hooks/post-merge
+# 2. Adjust paths and LINUS_MASTER_REF
 #
 
-TOOLS_DIR="$HOME/dev/tools/linux/"
+TOOLS_DIR="__REPLACE__TOOLS__"
 LINUS_MASTER_REF="linus/master"
 
 echo -n "[Checking merge] "
