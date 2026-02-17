@@ -17,10 +17,10 @@ test -f .git/hooks/post-applypatch && die "rm -f .git/hooks/post-applypatch"
 test -f .git/hooks/post-merge && die "rm -f .git/hooks/post-merge"
 
 # Sanity check:
-LINUS_URL="$(git config --get remote.linus.url)"
+LINUS_URL="$(git remote get-url linus)"
 test -n "$LINUS_URL" || die "No 'linus' remote? Or not running in soc Linux kernel repo?"
 
-if [[ "$LINUS_URL" != *"git.kernel.org/pub/scm/linux/kernel/git/torvalds"* ]]; then
+if [[ "$LINUS_URL" != *"kernel.org/pub/scm/linux/kernel/git/torvalds"* ]]; then
 	die "'linus' remote points somewhere else or not running in soc Linux kernel repo?"
 fi
 
