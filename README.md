@@ -24,7 +24,7 @@ SoC Linux kernel maintainers group's tools for their workflow
     git merge soc/dt
     soc-tools/document-merges.sh
     vi arch/arm/arm-soc-for-next-contents.txt
-    git add -p arch/arm/arm-soc-for-next-contents.txt && git ci --signoff -m "soc: document merges"
+    git add -p arch/arm/arm-soc-for-next-contents.txt && git commit --signoff -m "soc: document merges"
     git push origin for-next soc/dt
 
 ## Installation
