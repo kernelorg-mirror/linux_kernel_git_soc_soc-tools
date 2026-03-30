@@ -24,6 +24,42 @@ help()
 	exit 1
 }
 
+# check_commit_body_ends_with_sob <sha> <expected>
+# - returns 0 if commit body ends exactly with tags or sob for <committer>
+# - returns 1 otherwise
+# Note that DRM and TIP are known not fail here because they tend to add various
+# text after committer Signed-off-by.
+check_commit_body_ends_with_sob()
+{
+	local c="$1"
+	local expected="${2:-}"
+	local body
+	local found_sob=false
+
+	if [ -z "$c" ] || [ -z "$expected" ]; then
+		return 1
+	fi
+
+	body=$(git log -1 --format='%b' "$c") || return 1
+
+	while IFS= read -r line; do
+		if [[ "$line" =~ ^[[:space:]]*${expected}$ ]]; then
+			found_sob=true
+			continue
+		fi
+		if "$found_sob"; then
+			test -n "$line" || continue
+			# Ignore known tags, including any follow-up Signed-off-by, because the order of SoB
+			# is checked in other place.
+			if ! [[ "$line" =~ ^[[:space:]]*(Acked-by:|Cc:|Closes:|Datasheet:|Fixes:|Link:|Message-ID:|Patchwork:|Reported-by:|Reviewed-by:|Signed-off-by:|Suggested-by:|Tested-by:) ]]; then
+				return 1
+			fi
+		fi
+	done <<< "$body"
+
+	return 0
+}
+
 verify_signedoff()
 {
 	git_range=$1
@@ -41,6 +77,7 @@ verify_signedoff()
 
 		am=false
 		cm=false
+		trail=false
 		grep -i -q "<$ae>" <<<"$sob" ||
 			grep -i -q "<$aE>" <<<"$sob" ||
 			grep -i -q ":[[:space:]]*${an}[[:space:]]*<" <<<"$sob" ||
@@ -51,6 +88,10 @@ verify_signedoff()
 			grep -i -q ":[[:space:]]*${cn}[[:space:]]*<" <<<"$sob" ||
 			grep -i -q ":[[:space:]]*${cN}[[:space:]]*<" <<<"$sob" ||
 			cm=true
+
+		check_commit_body_ends_with_sob "$c" "Signed-off-by: $cn <$ce>" ||
+			check_commit_body_ends_with_sob "$c" "Signed-off-by: $cN <$cE>" ||
+			trail=true
 
 		if "$am" || "$cm"; then
 			printf "Commit %s\n" "$(git show -s --abbrev-commit --abbrev=12 --pretty=format:"%h (\"%s\")%n" "${c}")"
@@ -63,6 +104,14 @@ verify_signedoff()
 			printf "\n"
 			error=true
 		fi
+
+		if "$trail"; then
+			printf "Commit %s\n" "$(git show -s --abbrev-commit --abbrev=12 --pretty=format:"%h (\"%s\")%n" "${c}")"
+			"$trail" && printf "\tcommitter Signed-off-by not last part of commit message\n"
+			printf "\tcommitter email: %s\n"  "$ce"
+			error=true
+		fi
+
 	done
 	if "$error"; then
 		echo "Errors in tree with Signed-off-by, please fix!"
