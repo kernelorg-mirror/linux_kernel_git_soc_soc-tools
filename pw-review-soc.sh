@@ -97,7 +97,7 @@ process_patch() {
 			pw_state="Under Review" # Review
 			;;
 		a|A)
-			pw_state="Accepted"
+			pw_state="Queued"
 			;;
 		n|N)
 			pw_state="Not Applicable"
