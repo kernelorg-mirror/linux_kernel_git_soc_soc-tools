@@ -28,4 +28,9 @@ ${TOOLS_DIR}verify_fixes.sh "$LINUS_MASTER_REF" "HEAD@{1}..HEAD"
 test $? -eq 0 && echo "OK"
 echo
 
+echo "[Sanity] "
+${TOOLS_DIR}verify_sanity.sh HEAD^1 HEAD^2
+test $? -eq 0 && echo "OK"
+echo
+
 exit 0
