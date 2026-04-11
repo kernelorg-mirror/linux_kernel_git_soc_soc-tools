@@ -7,7 +7,7 @@
 TOPLEVEL="soc/arm soc/dt soc/drivers soc/defconfig soc/late arm/fixes"
 
 #BASE=v6.19-rc5
-BASE=master
+BASE=v7.0-rc2
 
 GREEN='\033[1;32m'
 NC='\033[0m'
