@@ -19,12 +19,12 @@ test $? -eq 0 && echo "OK"
 echo
 
 echo "[Signed-off-by] "
-${TOOLS_DIR}verify_signedoff.sh HEAD@{1}..HEAD
+${TOOLS_DIR}verify_signedoff.sh "HEAD@{1}..HEAD"
 test $? -eq 0 && echo "OK"
 echo
 
 echo "[Fixes] "
-${TOOLS_DIR}verify_fixes.sh "$LINUS_MASTER_REF" HEAD@{1}..HEAD
+${TOOLS_DIR}verify_fixes.sh "$LINUS_MASTER_REF" "HEAD@{1}..HEAD"
 test $? -eq 0 && echo "OK"
 echo
 
