@@ -32,4 +32,9 @@ SoC Linux kernel maintainers group's tools for their workflow
 1. Go to the "soc" Linux kernel repository.
 2. path/soc-tools/install.sh
 
+## Uninstallation
+
+1. Go to the "soc" Linux kernel repository.
+2. rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge
+
 next-analysis from: https://github.com/krzk/next-analysis

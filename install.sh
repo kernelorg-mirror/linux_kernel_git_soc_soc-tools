@@ -12,9 +12,9 @@ die() {
 
 SELF_DIR="$(dirname "${BASH_SOURCE[0]}")"
 
-test -f .git/hooks/post-commit && die "rm -f .git/hooks/post-commit"
-test -f .git/hooks/post-applypatch && die "rm -f .git/hooks/post-applypatch"
-test -f .git/hooks/post-merge && die "rm -f .git/hooks/post-merge"
+test -f .git/hooks/post-commit && die "Hooks exist, run rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge"
+test -f .git/hooks/post-applypatch && die "Hooks exist, run rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge"
+test -f .git/hooks/post-merge && die "Hooks exist, run rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge"
 
 # Sanity check:
 LINUS_URL="$(git remote get-url linus)"
