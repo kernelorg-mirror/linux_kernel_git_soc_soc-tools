@@ -1,10 +1,7 @@
 #!/bin/bash
-#
-# Copyright 2018 Rob Herring <robh@kernel.org>
-# Copyright (c) 2025 Krzysztof Kozlowski <krzk@kernel.org>
-#
-# SPDX-License-Identifier: GPL-2.0
-#
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright 2018-2020 Rob Herring <robh@kernel.org>
+# Copyright (c) 2025,2026 Krzysztof Kozlowski <krzk@kernel.org>
 
 : ${PW_PROJECT:="$(git config --get b4.pw-project)"}
 PW_REVIEW_PATH="$HOME/pw-review/$PW_PROJECT"
@@ -30,6 +27,7 @@ get_patch_msgid() {
 	sed -n -e 's/.* <\([^ ]*\)> ".*/\1/p' <<< "$*"
 }
 
+[ -e ".git" ] || { echo "Must be run in a git tree!" >&2; exit 1; }
 [ -n "$PW_PROJECT" ] || die "Missing PW_PROJECT"
 [ ! -d "$LORE_MBOX_PATH" ] && mkdir -p "$LORE_MBOX_PATH"
 
