@@ -3,11 +3,15 @@
 # Copyright (c) Arnd Bergmann
 # Copyright (c) 2026 Krzysztof Kozlowski <krzk@kernel.org>
 
+# Work around egrep and fgrep deemed obscelescent
+EGREP="grep -E"
+FGREP="grep -F"
+
 # Start with our standard set of branches
 TOPLEVEL="soc/arm soc/dt soc/drivers soc/defconfig soc/late arm/fixes"
 
 #BASE=v6.19-rc5
-BASE=v7.0-rc2
+BASE=v7.1-rc1
 
 GREEN='\033[1;32m'
 NC='\033[0m'
@@ -17,7 +21,7 @@ echo -e "${GREEN}Using $BASE as base for all the branches${NC}"
 # even try.
 for b in $(git log --oneline --first-parent ${BASE}..for-next |
 	sed "s/.*Merge branch '//g" | sed "s/' into .*//g" | grep / | sort -u) ; do
-	if ! fgrep -q ${b} <<< "${TOPLEVEL}" ; then
+	if ! ${FGREP} -q ${b} <<< "${TOPLEVEL}" ; then
 		TOPLEVEL="${TOPLEVEL} ${b}"
 	fi
 done
@@ -39,11 +43,11 @@ for b in ${TOPLEVEL} ; do
 	# to avoid re-printing "patch" when several are applied.
 	LP=0
 	for s in ${SHAS} ; do
-		if git show --format=short ${s} | egrep -q "^Merge:" ; then
+		if git show --format=short ${s} | ${EGREP} -q "^Merge:" ; then
 			# Actual branch merge. SHA is the top commit of the topic branch
 			SHA=$(git log --oneline -1 --abbrev=12 --pretty=%H ${s}^2)
 			# Try to figure out if we have a local head for it, if not use <no branch>
-			BRANCH=$(git ls-remote . refs/heads/* |fgrep ${SHA} | sed s@.*refs/heads/@@g)
+			BRANCH=$(git ls-remote . refs/heads/* |${FGREP} ${SHA} | sed s@.*refs/heads/@@g)
 			: ${BRANCH:="<no branch> (${SHA})"}
 			# Print out the branch and the tag or branch that was merged.
 			echo "	${BRANCH}"
@@ -55,9 +59,9 @@ for b in ${TOPLEVEL} ; do
 			# here so we can express dependencies. Exclude any topic that
 			# is already in our category branch.
 			for b in $(git branch --merged ${SHA} |
-				fgrep -v "${BRANCH}" |
-				fgrep -v master) ; do
-				if ! git branch --merged ${s}^1 | fgrep -q ${b} ; then
+				${FGREP} -v "${BRANCH}" |
+				${FGREP} -v master) ; do
+				if ! git branch --merged ${s}^1 | ${FGREP} -q ${b} ; then
 					echo "		contains ${b}"
 				fi
 			done
