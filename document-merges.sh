@@ -11,7 +11,7 @@ FGREP="grep -F"
 TOPLEVEL="soc/arm soc/dt soc/drivers soc/defconfig soc/late arm/fixes"
 
 #BASE=v6.19-rc5
-BASE=v7.1-rc1
+BASE=v7.1-rc3
 
 GREEN='\033[1;32m'
 NC='\033[0m'
