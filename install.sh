@@ -12,9 +12,11 @@ die() {
 
 SELF_DIR="$(dirname "${BASH_SOURCE[0]}")"
 
-test -f .git/hooks/post-commit && die "Hooks exist, run rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge"
-test -f .git/hooks/post-applypatch && die "Hooks exist, run rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge"
-test -f .git/hooks/post-merge && die "Hooks exist, run rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge"
+HOOKS="$(git rev-parse --git-dir)/hooks"
+
+test -f "$HOOKS/post-commit" && die "Hooks exist, run rm -f $HOOKS/post-commit $HOOKS/post-applypatch $HOOKS/post-merge"
+test -f "$HOOKS/post-applypatch" && die "Hooks exist, run rm -f $HOOKS/post-commit $HOOKS/post-applypatch $HOOKS/post-merge"
+test -f "$HOOKS/post-merge" && die "Hooks exist, run rm -f $HOOKS/post-commit $HOOKS/post-applypatch $HOOKS/post-merge"
 
 # Sanity check:
 LINUS_URL="$(git remote get-url linus)"
@@ -24,10 +26,12 @@ if [[ "$LINUS_URL" != *"kernel.org/pub/scm/linux/kernel/git/torvalds"* ]]; then
 	die "'linus' remote points somewhere else or not running in soc Linux kernel repo?"
 fi
 
-sed -e "s+__REPLACE__TOOLS__+${SELF_DIR}/+" "${SELF_DIR}/git-hooks-post-commit" > .git/hooks/post-commit
-sed -e "s+__REPLACE__TOOLS__+${SELF_DIR}/+" "${SELF_DIR}/git-hooks-post-commit" > .git/hooks/post-applypatch
-sed -e "s+__REPLACE__TOOLS__+${SELF_DIR}/+" "${SELF_DIR}/git-hooks-post-merge" > .git/hooks/post-merge
+mkdir -p "$HOOKS"
 
-chmod a+x .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge
+sed -e "s+__REPLACE__TOOLS__+${SELF_DIR}/+" "${SELF_DIR}/git-hooks-post-commit" > "$HOOKS/post-commit"
+sed -e "s+__REPLACE__TOOLS__+${SELF_DIR}/+" "${SELF_DIR}/git-hooks-post-commit" > "$HOOKS/post-applypatch"
+sed -e "s+__REPLACE__TOOLS__+${SELF_DIR}/+" "${SELF_DIR}/git-hooks-post-merge" > "$HOOKS/post-merge"
+
+chmod a+x "$HOOKS/post-commit" "$HOOKS/post-applypatch" "$HOOKS/post-merge"
 
 echo "Hooks installed from ${SELF_DIR}"

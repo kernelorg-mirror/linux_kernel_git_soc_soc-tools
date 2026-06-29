@@ -66,6 +66,6 @@ SoC Linux kernel maintainers group's tools for their workflow
 ## Uninstallation
 
 1. Go to the "soc" Linux kernel repository.
-2. rm -f .git/hooks/post-commit .git/hooks/post-applypatch .git/hooks/post-merge
+2. HOOKS="$(git rev-parse --git-dir)/hooks"; rm -f $HOOKS/post-commit $HOOKS/post-applypatch $HOOKS/post-merge
 
 next-analysis from: https://github.com/krzk/next-analysis
