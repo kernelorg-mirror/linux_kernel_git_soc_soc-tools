@@ -12,6 +12,9 @@ SoC Linux kernel maintainers group's tools for their workflow
     git checkout -b FOO/dt64 FETCH_HEAD
     git checkout -b FOO/drivers FETCH_HEAD
 
+Where "FOO" is remote username of kernel.org repo, e.g. "ti" for "ti/linux.git"
+repository.
+
     next-analysis/hist-pre-merge.sh origin/master..FETCH_HEAD
 
     git checkout soc/dt
